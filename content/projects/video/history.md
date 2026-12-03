@@ -85,3 +85,45 @@ of opening and closing cards and a backdrop.
 
 ## Version 3: OBS Studio?
 
+While BigBlueButton gave us higher definition recordings than the
+older DVswitch set up, it introduced a requirement for internet access
+to make a recording.
+
+This has caused problems at a number of events: either due to lack of
+connectivity at the venue, or with the BigBlueButton instance
+itself. So it would be nice to have an option that can work as well
+offline as online.
+
+[OBS Studio][OBS] seems like a good choice, as it has an active
+developer community and is unlikely to go unmaintained. It lacks a few
+features we've used over the years though:
+
+1. The ability to detect and networked cameras and plug them into the
+   scene when available. In some venues, it would have been
+   impractical to run a long HDMI or USB cable from the mixing server
+   to the video source. If we have a network set up, it'd be nice to use it.
+2. BBB allowed us to capture slides direct from the presenter's laptop
+   without any special hardware, relying on the webrtc support in the
+   browser. It would be nice to be able to do the same with OBS.
+
+For (1), we built [obs-rtsp-source][obs-rtsp-source] as a prototype
+solution. It consists of two components:
+
+1. an RTSP server that broadcasts a video stream and advertises itself
+   on the local network via mDNS.
+2. an OBS plugin providing a video source element that watches for
+   these mDNS advertisements and connects to a particular named server
+   when available.
+
+This removes dependence on particular IP addresses, and allows
+components to self-organise no matter which order they come
+online. Video sources will be plugged into the configured scenes when
+they become available, and go dark again when they drop off the
+network.
+
+For the webrtc case, perhaps a solution built on top of [GStreamer
+rswebrtc][rswebrtc], possibly using the same OBS plugin as above.
+
+[OBS]: https://obsproject.com/
+[obs-rtsp-source]: https://github.com/jhenstridge/obs-rtsp-source
+[rswebrtc]: https://gstreamer.freedesktop.org/documentation/rswebrtc/
